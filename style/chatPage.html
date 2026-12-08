@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChatBot</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      body {
+        height: 100vh;
+        display: flex;
+        background: #f3f4f6;
+        color: #111827;
+        overflow: hidden;
+      }
+
+      /* Left Sidebar */
+      .sidebar {
+        width: 240px;
+        flex-shrink: 0;
+        background: #e5e7eb;
+        border-right: 1px solid #d1d5db;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+      }
+
+      .sidebar-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #4b5563;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+
+      .chat-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow-y: auto;
+      }
+
+      .chat-item {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        color: #1f2937;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .chat-item:hover {
+        background: #d1d5db;
+        color: #111827;
+      }
+
+      /* Main Area */
+      .main {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        padding: 20px 24px;
+        background: #f9fafb;
+      }
+
+      /* Top-Right Circular Profile Button */
+      .profile-btn {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #111827;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+      }
+
+      .profile-btn:hover {
+        background: #e5e7eb;
+        border-color: #9ca3af;
+      }
+
+      /* Center Welcoming Text */
+      .welcome-area {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 16px;
+      }
+
+      .welcome-area h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 8px;
+      }
+
+      .welcome-area p {
+        font-size: 0.95rem;
+        color: #4b5563;
+      }
+
+      /* Paper Sheet Container */
+      .paper-container {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 24px 16px 24px;
+        display: none;
+      }
+
+      .paper-sheet {
+        width: 100%;
+        max-width: 740px;
+        margin: 0 auto;
+        background: #ffffff;
+        color: #111827;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 32px 36px;
+        box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+      }
+
+      .entry {
+        padding-bottom: 22px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .entry:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .entry-prompt {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #111827;
+        background: #f3f4f6;
+        border-left: 3px solid #6b7280;
+        padding: 8px 12px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      .entry-answer {
+        font-size: 0.95rem;
+        line-height: 1.65;
+        color: #111827;
+        overflow-wrap: anywhere;
+      }
+
+      .prose-block {
+        white-space: pre-wrap;
+        color: #111827;
+        margin-bottom: 10px;
+      }
+
+      .prose-block:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Dark Code Screen */
+      .code-screen {
+        background: #090d16;
+        color: #f3f4f6;
+        border: 1px solid #1f2937;
+        border-radius: 8px;
+        margin: 12px 0;
+        overflow: hidden;
+      }
+
+      .code-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 12px;
+        background: #111827;
+        border-bottom: 1px solid #1f2937;
+        font-size: 0.75rem;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .copy-btn {
+        background: #1f2937;
+        color: #e5e7eb;
+        border: 1px solid #374151;
+        border-radius: 5px;
+        padding: 3px 9px;
+        font-size: 0.72rem;
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        background: #374151;
+        color: #ffffff;
+      }
+
+      .code-screen pre {
+        padding: 14px;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: #f3f4f6;
+      }
+
+      .code-screen code {
+        font-family: inherit;
+      }
+
+      .tok-kw {
+        color: #7dd3fc;
+        font-weight: 600;
+      }
+
+      .tok-str {
+        color: #86efac;
+      }
+
+      .tok-cmt {
+        color: #6b7280;
+        font-style: italic;
+      }
+
+      .tok-num {
+        color: #fcd34d;
+      }
+
+      .inline-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        background: #f3f4f6;
+        color: #111827;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.88em;
+      }
+
+      .entry-thinking {
+        font-size: 0.9rem;
+        font-style: italic;
+        color: #4b5563;
+      }
+
+      .entry-error {
+        font-size: 0.9rem;
+        color: #b91c1c;
+        overflow-wrap: anywhere;
+      }
+
+      /* Bottom Input Bar */
+      .input-wrapper {
+        width: 100%;
+        max-width: 740px;
+        flex-shrink: 0;
+        margin: 12px auto 0;
+        display: flex;
+        gap: 10px;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 12px;
+        padding: 8px 12px;
+      }
+
+      .input-wrapper:focus-within {
+        border-color: #4b5563;
+      }
+
+      .input-wrapper input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #111827;
+        font-size: 0.95rem;
+      }
+
+      .input-wrapper input::placeholder {
+        color: #6b7280;
+      }
+
+      .input-wrapper button {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 8px;
+        background: #1f2937;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+      }
+
+      .input-wrapper button:hover {
+        background: #111827;
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-title">Previous Chats</div>
+      <ul class="chat-list">
+        <li class="chat-item">Getting started with Node.js</li>
+        <li class="chat-item">Desktop UI layout ideas</li>
+        <li class="chat-item">Project notes</li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <button type="button" class="profile-btn" title="Profile">U</button>
+
+      <section id="welcomeArea" class="welcome-area">
+        <h1>Welcome back</h1>
+        <p>How can I help you today?</p>
+      </section>
+
+      <section id="paperContainer" class="paper-container">
+        <div id="paperSheet" class="paper-sheet"></div>
+      </section>
+
+      <form id="chatForm" class="input-wrapper">
+        <input id="chatInput" type="text" placeholder="Type a message..." required />
+        <button type="submit">Send</button>
+      </form>
+    </main>
+
+    <script>
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+      const welcomeArea = document.getElementById("welcomeArea");
+      const paperContainer = document.getElementById("paperContainer");
+      const paperSheet = document.getElementById("paperSheet");
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function highlightCode(rawCode) {
+        const tokenPattern =
+          /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:int|char|float|double|void|return|if|else|for|while|do|switch|case|break|continue|struct|typedef|const|include|define|function|const|let|var|async|await|import|from|export|class|new|true|false|null)\b|\b\d+(?:\.\d+)?\b)/g;
+
+        let result = "";
+        let lastIndex = 0;
+
+        for (const match of rawCode.matchAll(tokenPattern)) {
+          const token = match[0];
+          const index = match.index ?? 0;
+
+          result += escapeHtml(rawCode.slice(lastIndex, index));
+
+          if (token.startsWith("//") || token.startsWith("/*")) {
+            result += `<span class="tok-cmt">${escapeHtml(token)}</span>`;
+          } else if (token.startsWith('"') || token.startsWith("'")) {
+            result += `<span class="tok-str">${escapeHtml(token)}</span>`;
+          } else if (/^\d/.test(token)) {
+            result += `<span class="tok-num">${escapeHtml(token)}</span>`;
+          } else {
+            result += `<span class="tok-kw">${escapeHtml(token)}</span>`;
+          }
+
+          lastIndex = index + token.length;
+        }
+
+        result += escapeHtml(rawCode.slice(lastIndex));
+        return result;
+      }
+
+      function formatInlineText(text) {
+        const parts = text.split(/(`[^`\n]+`)/g);
+        return parts
+          .map((part) => {
+            if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+              return `<code class="inline-code">${escapeHtml(part.slice(1, -1))}</code>`;
+            }
+            return escapeHtml(part);
+          })
+          .join("");
+      }
+
+      function renderAnswerContent(container, replyText) {
+        container.innerHTML = "";
+        const fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+        let lastIndex = 0;
+
+        for (const match of replyText.matchAll(fenceRegex)) {
+          const lang = (match[1] || "code").trim();
+          const codeBody = match[2].replace(/\n$/, "");
+          const start = match.index ?? 0;
+
+          const proseBefore = replyText.slice(lastIndex, start).trim();
+          if (proseBefore) {
+            const p = document.createElement("div");
+            p.className = "prose-block";
+            p.innerHTML = formatInlineText(proseBefore);
+            container.appendChild(p);
+          }
+
+          const codeScreen = document.createElement("div");
+          codeScreen.className = "code-screen";
+
+          const header = document.createElement("div");
+          header.className = "code-header";
+
+          const langLabel = document.createElement("span");
+          langLabel.textContent = lang;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-btn";
+          copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(codeBody);
+              copyBtn.textContent = "Copied";
+              setTimeout(() => {
+                copyBtn.textContent = "Copy";
+              }, 1400);
+            } catch {
+              copyBtn.textContent = "Failed";
+            }
+          });
+
+          header.appendChild(langLabel);
+          header.appendChild(copyBtn);
+
+          const pre = document.createElement("pre");
+          const codeEl = document.createElement("code");
+          codeEl.innerHTML = highlightCode(codeBody);
+          pre.appendChild(codeEl);
+
+          codeScreen.appendChild(header);
+          codeScreen.appendChild(pre);
+          container.appendChild(codeScreen);
+
+          lastIndex = start + match[0].length;
+        }
+
+        const proseAfter = replyText.slice(lastIndex).trim();
+        if (proseAfter || container.children.length === 0) {
+          const p = document.createElement("div");
+          p.className = "prose-block";
+          p.innerHTML = formatInlineText(proseAfter || replyText);
+          container.appendChild(p);
+        }
+      }
+
+      function scrollPaperToBottom() {
+        requestAnimationFrame(() => {
+          paperContainer.scrollTop = paperContainer.scrollHeight;
+        });
+      }
+
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const prompt = chatInput.value.trim();
+        if (!prompt) return;
+
+        welcomeArea.style.display = "none";
+        paperContainer.style.display = "block";
+        chatInput.value = "";
+
+        const entry = document.createElement("div");
+        entry.className = "entry";
+
+        const promptEl = document.createElement("div");
+        promptEl.className = "entry-prompt";
+        promptEl.textContent = `You: ${prompt}`;
+
+        const answerEl = document.createElement("div");
+        answerEl.className = "entry-thinking";
+        answerEl.textContent = "Writing answer...";
+
+        entry.appendChild(promptEl);
+        entry.appendChild(answerEl);
+        paperSheet.appendChild(entry);
+        scrollPaperToBottom();
+
+        const result = await window.chatAPI.askGemini(prompt);
+
+        if (result.ok) {
+          answerEl.className = "entry-answer";
+          renderAnswerContent(answerEl, result.reply);
+        } else {
+          answerEl.className = "entry-error";
+          answerEl.textContent = result.error;
+        }
+
+        scrollPaperToBottom();
+      });
+    </script>
+  </body>
+</html>

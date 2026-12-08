@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      body {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0f172a;
+        color: #f8fafc;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 360px;
+        padding: 32px;
+        border-radius: 12px;
+        background: #1e293b;
+        border: 1px solid #334155;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        font-size: 0.875rem;
+        color: #94a3b8;
+        margin-bottom: 24px;
+      }
+
+      .field {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+        color: #cbd5e1;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 0.95rem;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: #38bdf8;
+      }
+
+      button {
+        width: 100%;
+        padding: 11px;
+        margin-top: 8px;
+        border: none;
+        border-radius: 8px;
+        background: #38bdf8;
+        color: #0f172a;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #7dd3fc;
+      }
+    </style>
+  </head>
+  <body>
+<form id="loginForm" class="card">
+  <h1>Sign in</h1>
+  <p class="subtitle">Enter your credentials to continue</p>
+
+  <div class="field">
+    <label for="username">Username</label>
+    <input id="username" type="text" placeholder="user" required />
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="••••••••" required />
+  </div>
+
+  <p id="errorMsg" style="color: #f87171; font-size: 0.85rem; margin-bottom: 10px; min-height: 18px;"></p>
+
+  <button type="submit">Sign in</button>
+</form>
+
+<script>
+  const form = document.getElementById("loginForm");
+  const usernameInput = document.getElementById("username");
+  const passwordInput = document.getElementById("password");
+  const errorMsg = document.getElementById("errorMsg");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorMsg.textContent = "";
+
+    const result = await window.authAPI.login({
+      userName: usernameInput.value.trim(),
+      password: passwordInput.value,
+    });
+
+    if (!result.ok) {
+      errorMsg.textContent = "Invalid username or password.";
+    }
+  });
+</script>
+
+    
+  </body>
+  
+</html>

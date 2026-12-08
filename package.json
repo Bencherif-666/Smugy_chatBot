@@ -1,0 +1,19 @@
+{
+  "name": "chatbot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "chatBot.js",
+  "scripts": {
+    "start": "electron chatBot.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^45.6.1"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0"
+  }
+}
