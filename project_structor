@@ -1,0 +1,9 @@
+chatBot/
+ ├── chatBot.js
+ ├── preload.js
+ ├── /style/
+ │    ├── chatPage.html
+ │    ├── signIn.html
+ │    └── smugy_on_chat.js
+ └── /smugy/
+      └── smugy-waving.png

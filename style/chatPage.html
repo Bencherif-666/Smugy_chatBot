@@ -105,12 +105,13 @@
       .welcome-area {
         flex: 1;
         min-height: 0;
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
-        padding: 0 16px;
+        padding: 24px 16px;
       }
 
       .welcome-area h1 {
@@ -354,6 +355,7 @@
       </form>
     </main>
 
+    <script src="./smugy_on_chat.js"></script>
     <script>
       const chatForm = document.getElementById("chatForm");
       const chatInput = document.getElementById("chatInput");
